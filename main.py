@@ -5,6 +5,7 @@ Writes the entry text to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.tx
 Stdlib only. Self-checks the entry before writing.
 """
 
+import argparse
 import os
 import re
 import sys
@@ -59,6 +60,12 @@ def self_check(text):
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Write the One Pan, One Perfect Omelette entry.")
+    parser.add_argument("--output-dir", default=None,
+                        help="override MAKEFUN_OUTPUT_DIR")
+    args = parser.parse_args()
+
     errors = self_check(ENTRY)
     if errors:
         for e in errors:
@@ -66,7 +73,7 @@ def main():
         sys.exit(1)
     print(f"self-check passed ({len(ENTRY)} chars)")
 
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    out_dir = args.output_dir or os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
     data = ENTRY.encode("utf-8")
